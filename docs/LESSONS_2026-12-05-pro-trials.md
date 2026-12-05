@@ -60,3 +60,19 @@ export GOOGLE_ACCOUNT_PASSWORD
 /root/Knight/.venv/bin/python -u agent/checkout.py --execute
 unset GOOGLE_ACCOUNT_PASSWORD
 ```
+
+## 8. 第二账号 h5 的追加经验
+
+- 设备已只登录 `h***@gmail.com` 时，One 首页 `15 GB` 就是干净起点，不必再切号。
+- 本轮 `launch` 后 4 秒内页面已经进入最终确认/处理阶段；只按购物车文本校验会误报。
+- 判定必须兼容：购物车、最终确认页、付款处理页。Play `iabData` 的 4 项顺序仍是最终顺序证据。
+- 收银台可能没有弹密码页，不能把“没看到密码页”当作失败。
+- 最终确认页上的卡号只保留尾部，证据入库前必须脱敏；本次统一改成 `Visa-****`。
+- 只要 One 首页已变为 `Google AI Pro (5 TB)`，不要因为 Play 订阅页空白或本地 `library.db` 未同步而重复拉起。
+
+## 9. 代码改动点
+
+- `evaluate_checkout_texts()` 统一评估购物车/最终页/付款页。
+- `is_pro_plan_text()` 兼容 Compose 把 `Google AI Pro (5 TB)` 拆成多个 TextView 的情况。
+- `checkout.py` 默认 dry-run；只有 `--execute` 才点击。
+- 证据中的账号、卡号均在落盘前脱敏。

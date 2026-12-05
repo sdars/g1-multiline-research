@@ -1,0 +1,48 @@
+{
+  "timestamp_utc": "2026-12-05T02:34:42.755384+00:00",
+  "account": "h***@gmail.com",
+  "products": [
+    "g1.2tb.ai.2months_eft",
+    "g1.play.2tb.ai",
+    "g1.2tb.ai.12months_eft",
+    "g1.2tb.ai.18months_eft"
+  ],
+  "play_iab_order": [
+    "g1.2tb.ai.2months_eft",
+    "g1.play.2tb.ai",
+    "g1.2tb.ai.12months_eft",
+    "g1.2tb.ai.18months_eft"
+  ],
+  "checks": {
+    "checkout_page": true,
+    "four_items": true,
+    "fourth_is_18": true,
+    "products_match": true
+  },
+  "checkout_texts": [
+    "Google AI Pro (5 TB)",
+    "US$19.99",
+    "开始日期：2028年6月4日",
+    "US$79.96/month",
+    "税费另计",
+    "Google AI Pro (5 TB)",
+    "US$19.99",
+    "Google AI Pro (5 TB)",
+    "US$19.99",
+    "Google AI Pro (5 TB)",
+    "US$19.99",
+    "以及另外 1 个",
+    "另加税费",
+    "通过 Play 订阅",
+    "您可以随时在 Google Play 的“订阅”中取消订阅",
+    "在 2027年2月4日之前取消就不需要支付费用",
+    "Visa-****",
+    "点按“订阅”即表示您同意该订阅方案自动续订直至取消。如果价格发生变化，我们会通知您，详见《Google Play 服务条款》。了解如何取消订阅。 更多",
+    "订阅"
+  ],
+  "evidence": {
+    "ui": "final-confirm-ui.xml",
+    "payment_ui": "payment-success-ui.xml",
+    "plan": "plan-home.png"
+  }
+}

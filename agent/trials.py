@@ -194,6 +194,37 @@ def play_iab_order():
     return re.findall(r"subs:com\.google\.android\.apps\.subscriptions\.red:(g1\.[^,\s]+)", line)
 
 
+def evaluate_checkout_texts(texts, order, products):
+    """收银台可能停在购物车、最终确认页，或已经自动进入处理页。"""
+    order_ok = len(order) == 4 and order[-1] == "g1.2tb.ai.18months_eft"
+    products_ok = order == products
+    final_page = any("通过 Play 订阅" in text for text in texts)
+    paid = any(text in ("付款成功", "正在处理") for text in texts)
+    item_count = sum(1 for text in texts if text == "Google AI Pro (5 TB)")
+    extra = any("以及另外 1 个" in text for text in texts)
+    if final_page:
+        return {
+            "checkout_page": True,
+            "four_items": item_count >= 4 and extra,
+            "fourth_is_18": order_ok,
+            "products_match": products_ok,
+        }
+    if paid:
+        return {
+            "payment_page": True,
+            "fourth_is_18": order_ok,
+            "products_match": products_ok,
+        }
+    bullets = sum(1 for text in texts if text == "• Google AI Pro (5 TB)")
+    return {
+        "checkout_page": True,
+        "four_items": bullets == 4 and extra,
+        "today_zero": "US$0.00" in texts and "今天" in texts,
+        "fourth_is_18": order_ok,
+        "products_match": products_ok,
+    }
+
+
 def capture_evidence(products):
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     base = (Path(__file__).resolve().parent.parent / "tmp/逆向分析"
@@ -218,14 +249,8 @@ def capture_evidence(products):
             encoding="utf-8",
         )
     texts = ui_texts(ui_path)
-    bullet_count = sum(1 for text in texts if text == "• Google AI Pro (5 TB)")
     order = play_iab_order()
-    checks = {
-        "four_bullets": bullet_count == 4,
-        "today_zero": "US$0.00" in texts and "今天" in texts,
-        "fourth_is_18": len(order) == 4 and order[-1] == "g1.2tb.ai.18months_eft",
-        "products_match": order == products,
-    }
+    checks = evaluate_checkout_texts(texts, order, products)
     report = {
         "timestamp_utc": datetime.now(UTC).isoformat(),
         "account": masked_account(email),
@@ -239,8 +264,10 @@ def capture_evidence(products):
         },
     }
     (base / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("\n[verify] 收银台四项=%s 今日$0=%s 18个月第4位=%s" % (
-        checks["four_bullets"], checks["today_zero"], checks["fourth_is_18"],
+    print("\n[verify] 页面=%s 四项/支付=%s 18个月第4位=%s" % (
+        "final" if "checkout_page" in checks and not checks.get("today_zero", False) else "cart/payment",
+        checks.get("four_items", checks.get("payment_page")),
+        checks["fourth_is_18"],
     ), flush=True)
     print("[evidence] %s" % base, flush=True)
     return base, checks
