@@ -113,6 +113,23 @@ def wait_for_label(values, timeout=60):
     return root, None
 
 
+def wait_for_text(predicate, timeout=60):
+    deadline = time.time() + timeout
+    root = None
+    while time.time() < deadline:
+        root = dump_ui()
+        if predicate(all_text(root)):
+            return root
+        time.sleep(1)
+    return root
+
+
+def is_pro_plan_text(text):
+    # Compose 会把标题拆成 "Google AI" / "Pro" / "(5 TB)" 三个节点。
+    name_ok = "Google AI Pro" in text or ("Google AI" in text and "Pro" in text)
+    return "当前方案" in text and "5 TB" in text and name_ok
+
+
 def ensure_frida():
     adb("forward", "tcp:%d" % FRIDA_PORT, "tcp:%d" % FRIDA_PORT, timeout=15)
     if adb("shell", "pidof fs166", timeout=15).stdout.strip():
@@ -241,10 +258,15 @@ def execute():
             tap(item)
             time.sleep(1)
 
+    root = dump_ui()
+    if "开启备用付款方式？" in all_text(root):
+        adb("shell", "input", "keyevent", "4", timeout=15)
+        time.sleep(1)
+
     adb("shell", "am start -n %s/.LauncherActivity" % ONE, timeout=20)
-    root, _ = wait_for_label({"Google AI Pro (5 TB)", "Google AI Pro (5 TB) (5 TB)"}, timeout=60)
+    root = wait_for_text(is_pro_plan_text, timeout=60)
     text = all_text(root)
-    if "Google AI Pro (5 TB)" not in text:
+    if not is_pro_plan_text(text):
         raise RuntimeError("Google One 首页未读到 Pro 方案；请人工复核")
     save_evidence(root, "plan")
     return 0
