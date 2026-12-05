@@ -76,3 +76,11 @@ unset GOOGLE_ACCOUNT_PASSWORD
 - `is_pro_plan_text()` 兼容 Compose 把 `Google AI Pro (5 TB)` 拆成多个 TextView 的情况。
 - `checkout.py` 默认 dry-run；只有 `--execute` 才点击。
 - 证据中的账号、卡号均在落盘前脱敏。
+
+## 10. 第三账号 oq 的追加经验
+
+- `checkout.py` 启动时不要假设一定在购物车；可能已经是最终确认页，也可能已经付款完成。
+- 看到 `开启备用付款方式？` 不是失败，这是购买后的推荐弹窗；先关闭，再看 One 首页。
+- 已经处于 `付款成功` / 推荐页时，不要再点“订阅”，直接进入收尾和权益核对。
+- One 已是 `Google AI Pro (5 TB)` 时，`checkout.py` 直接返回，避免重复下单。
+- oq 的方案管理页只显示 `US$0 / 月`，未显示 12 个月徽标；仍以最终确认页、`iabData` 和 One 首页共同判定。

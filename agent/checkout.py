@@ -182,6 +182,15 @@ def validate_cart(root):
     return all(checks.values())
 
 
+def is_final_page(root):
+    text = all_text(root)
+    return (
+        "通过 Play 订阅" in text
+        and text.count("Google AI Pro (5 TB)") >= 4
+        and "以及另外 1 个" in text
+    )
+
+
 def save_evidence(root, tag):
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     base = (Path(__file__).resolve().parent.parent / "tmp/逆向分析"
@@ -211,20 +220,61 @@ def save_evidence(root, tag):
     return base
 
 
-def execute():
-    root = dump_ui()
-    if root is None or not validate_cart(root):
-        raise RuntimeError("当前页面不是四项、今日 US$0.00 的收银台；停止")
-    subscribe = find_label(root, "订阅", prefer_button=True)
-    if not subscribe:
-        raise RuntimeError("找不到“订阅”按钮")
-    tap(subscribe)
-    time.sleep(3)
+def is_post_purchase(root):
+    text = all_text(root)
+    return any(state in text for state in (
+        "付款成功", "正在处理", "要启用购物身份验证设置吗？", "开启备用付款方式？"
+    ))
+
+
+def finish_after_purchase(root):
+    # 购买成功后的两个推荐弹窗：关闭它们，不影响已成交订单。
+    for label in ("不用了", "确定", "管理", "关闭"):
+        root = dump_ui()
+        item = find_label(root, label, prefer_button=True)
+        if item:
+            tap(item)
+            time.sleep(1)
 
     root = dump_ui()
-    if "通过 Play 订阅" not in all_text(root):
-        raise RuntimeError("第一次点击后未进入最终确认页；停止")
-    print("[info] 已进入最终确认页，第二次点击“订阅”", flush=True)
+    if "开启备用付款方式？" in all_text(root):
+        adb("shell", "input", "keyevent", "4", timeout=15)
+        time.sleep(1)
+
+    adb("shell", "am start -n %s/.LauncherActivity" % ONE, timeout=20)
+    root = wait_for_text(is_pro_plan_text, timeout=60)
+    text = all_text(root)
+    if not is_pro_plan_text(text):
+        raise RuntimeError("Google One 首页未读到 Pro 方案；请人工复核")
+    save_evidence(root, "plan")
+    return 0
+
+
+def execute():
+    root = dump_ui()
+    if root is None:
+        raise RuntimeError("无法读取当前页面")
+    text = all_text(root)
+    if is_pro_plan_text(text):
+        print("[info] Google One 已是 Pro，跳过重复购买", flush=True)
+        save_evidence(root, "plan-already-active")
+        return 0
+    if is_post_purchase(root):
+        print("[info] 已处于付款后页面，跳过订阅点击", flush=True)
+        save_evidence(root, "payment")
+        return finish_after_purchase(root)
+    if not is_final_page(root):
+        if not validate_cart(root):
+            raise RuntimeError("当前页面不是四项、今日 US$0.00 的收银台；停止")
+        subscribe = find_label(root, "订阅", prefer_button=True)
+        if not subscribe:
+            raise RuntimeError("找不到“订阅”按钮")
+        tap(subscribe)
+        time.sleep(3)
+        root = dump_ui()
+        if not is_final_page(root):
+            raise RuntimeError("第一次点击后未进入最终确认页；停止")
+    print("[info] 已在最终确认页，点击“订阅”", flush=True)
     subscribe = find_label(root, "订阅", prefer_button=True)
     if not subscribe:
         raise RuntimeError("最终确认页找不到“订阅”按钮")
@@ -249,27 +299,7 @@ def execute():
     if not any(state in text for state in success_states):
         raise RuntimeError("未观察到付款成功/处理中；停止，不要重复提交")
     save_evidence(root, "payment")
-
-    # 购买成功后的两个推荐弹窗：关闭它们，不影响已成交订单。
-    for label in ("不用了", "确定", "管理", "关闭"):
-        root = dump_ui()
-        item = find_label(root, label, prefer_button=True)
-        if item:
-            tap(item)
-            time.sleep(1)
-
-    root = dump_ui()
-    if "开启备用付款方式？" in all_text(root):
-        adb("shell", "input", "keyevent", "4", timeout=15)
-        time.sleep(1)
-
-    adb("shell", "am start -n %s/.LauncherActivity" % ONE, timeout=20)
-    root = wait_for_text(is_pro_plan_text, timeout=60)
-    text = all_text(root)
-    if not is_pro_plan_text(text):
-        raise RuntimeError("Google One 首页未读到 Pro 方案；请人工复核")
-    save_evidence(root, "plan")
-    return 0
+    return finish_after_purchase(root)
 
 
 def main(argv=None):
