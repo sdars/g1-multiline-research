@@ -1,0 +1,13 @@
+
+固定叠加顺序（不可重排）：
+  1. g1.2tb.ai.2months_eft          eft-2months    2 个月      免费/P2M -> US$19.99/P1M
+     token=AYrTWi567oYms3z1TY3dEV8c...
+  2. g1.play.2tb.ai                 eft-3mo        3 个月      免费/P3M -> US$19.99/P1M
+     token=AYrTWi4iJ8AzqZkDL53g/dcS...
+  3. g1.2tb.ai.12months_eft         eft-12months   12 个月     免费/P1Y -> US$19.99/P1M
+     token=AYrTWi7AgSxGCb0rgDHIXDzy...
+  4. g1.2tb.ai.18months_eft         eft-18months   18 个月     免费/P1Y6M -> US$19.99/P1M
+     token=AYrTWi4UXcEL7azEIgxaK8SZ...
+
+[launch] 4 项，顺序=['g1.2tb.ai.2months_eft', 'g1.play.2tb.ai', 'g1.2tb.ai.12months_eft', 'g1.2tb.ai.18months_eft']
+[launch] code=0 msg=

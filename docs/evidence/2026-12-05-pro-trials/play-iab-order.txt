@@ -1,0 +1,3 @@
+# Redacted from Android logcat at 2026-12-05 09:33:10.
+# The dat= order is the actual four-item order passed to Play checkout.
+START u0 {act=com.google.android.finsky.portrait.UI_BUILDER dat=iabData:subs:com.google.android.apps.subscriptions.red:g1.2tb.ai.2months_eft,subs:com.google.android.apps.subscriptions.red:g1.play.2tb.ai,subs:com.google.android.apps.subscriptions.red:g1.2tb.ai.12months_eft,subs:com.google.android.apps.subscriptions.red:g1.2tb.ai.18months_eft pkg=com.android.vending cmp=com.android.vending/com.google.android.finsky.billing.acquire.LockToPortraitUiBuilderHostActivity (has extras)} from uid 10080
